@@ -1,0 +1,31 @@
+---
+- name: Desplegar Uptime Kuma en entorno local
+  hosts: local_servers
+  gather_facts: yes
+
+  pre_tasks:
+    - name: Verificar conexión
+      ping:
+
+    - name: Info del servidor local
+      debug:
+        msg: "Desplegando en {{ ansible_host }} — {{ ansible_distribution }}"
+
+  roles:
+    - uptime_kuma
+
+  post_tasks:
+    - name: Abrir puerto en firewall
+      ufw:
+        rule: allow
+        port: "3001"
+        proto: tcp
+      become: yes
+      ignore_errors: yes
+
+    - name: Resumen final
+      debug:
+        msg:
+          - "✅ Despliegue local completado"
+          - "🌐 URL: http://{{ ansible_host }}:3001"
+          - "📡 Accesible desde toda la red local"

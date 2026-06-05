@@ -1,0 +1,84 @@
+---
+- name: Actualizar lista de paquetes apt
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  become: yes
+
+- name: Instalar paquetes base necesarios
+  apt:
+    name: "{{ required_packages }}"
+    state: present
+  become: yes
+
+- name: Agregar llave GPG oficial de Docker
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+  become: yes
+
+- name: Agregar repositorio oficial de Docker
+  apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    state: present
+  become: yes
+
+- name: Instalar Docker Engine
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: yes
+  become: yes
+
+- name: Iniciar y habilitar Docker
+  systemd:
+    name: docker
+    state: started
+    enabled: yes
+  become: yes
+
+- name: Agregar usuario al grupo docker
+  user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: yes
+  become: yes
+
+- name: Crear directorio para Uptime Kuma
+  file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+  become: yes
+
+- name: Copiar docker-compose.yml al servidor
+  copy:
+    src: "/home/mraa890/uptime-kuma-project/docker/docker-compose.yml"
+    dest: "{{ app_dir }}/docker-compose.yml"
+    owner: "{{ ansible_user }}"
+    mode: "0644"
+  become: yes
+
+- name: Levantar Uptime Kuma con Docker Compose
+  shell: docker compose up -d
+  args:
+    chdir: "{{ app_dir }}"
+  become: yes
+
+- name: Esperar que el servicio inicie
+  wait_for:
+    port: "{{ uptime_kuma_port }}"
+    host: "0.0.0.0"
+    timeout: 60
+  become: yes
+
+- name: Mostrar URL de acceso
+  debug:
+    msg: "✅ Accede a Uptime Kuma en: http://{{ ansible_host }}:{{ uptime_kuma_port }}"

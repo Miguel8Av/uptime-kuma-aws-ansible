@@ -1,0 +1,25 @@
+---
+- name: Desplegar Uptime Kuma en AWS EC2
+  hosts: aws_servers
+  gather_facts: yes
+
+  pre_tasks:
+    - name: Esperar conexión SSH
+      wait_for_connection:
+        timeout: 120
+        delay: 10
+
+    - name: Info del servidor
+      debug:
+        msg: "Desplegando en {{ ansible_host }} — {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+  roles:
+    - uptime_kuma
+
+  post_tasks:
+    - name: Resumen final
+      debug:
+        msg:
+          - "✅ Despliegue AWS completado"
+          - "🌐 URL: http://{{ ansible_host }}:3001"
+          - "👤 Crea tu usuario admin en el primer acceso"

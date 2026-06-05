@@ -1,0 +1,13 @@
+*.pem
+*.key
+.aws/
+credentials
+ansible.log
+*.retry
+secrets.yml
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+terraform/*.tfvars
+terraform/.terraform.lock.hcl
+.DS_Store
